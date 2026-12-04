@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B365D" />
+  <title>البناء المنهجي | المرحلة الثالثة - دفعة الأمداد</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* لوحة ألوان ملف الـ PDF (الوضع النهاري) */
+      --bg-app: #F8F6F0;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EFECE4;
+      --primary: #1B365D;
+      --primary-light: #2B4C7E;
+      --secondary: #C59B27;
+      --accent: #2A6F68;
+      --danger: #B91C1C;
+      --text-main: #1A202C;
+      --text-muted: #4A5568;
+      --border-color: #E2DDD2;
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0F172A;
+      --bg-card: #1E293B;
+      --bg-subtle: #283548;
+      --primary: #38BDF8;
+      --primary-light: #0284C7;
+      --secondary: #EAB308;
+      --accent: #34D399;
+      --danger: #F87171;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --border-color: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      overflow-x: hidden; /* منع التمرير الأفقي غير المقصود */
+      min-height: 100dvh;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(84px + var(--safe-bottom)); /* مساحة مريحة لشريط التنقل السفلي */
+    }
+
+    /* الترويسة العلوية المدمجة */
+    header {
+      background: linear-gradient(135deg, #1B365D 0%, #24477A 100%);
+      color: #FFFFFF;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: #FDE68A;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.12);
+      color: #FFFFFF;
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* شريط الإنجاز الكلي */
+    .progress-bar-wrap {
+      margin-top: 10px;
+      background: rgba(255,255,255,0.18);
+      height: 8px;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: #C59B27;
+      transition: width 0.3s ease;
+    }
+
+    .header-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-top: 6px;
+      color: #E2E8F0;
+    }
+
+    /* حاوية المحتوى */
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    /* شريط اختيار الأسبوع الأفقي */
+    .week-scroller {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .week-scroller::-webkit-scrollbar { display: none; }
+
+    .week-pill {
+      min-height: 44px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .week-pill.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    /* شريط أيام الأسبوع السبعة (مناسب لشاشات 19.5:9 و 20:9) */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin: 10px 0 14px;
+    }
+
+    .day-cell {
+      min-height: 54px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      font-family: inherit;
+    }
+
+    .day-cell.selected {
+      border: 2px solid var(--secondary);
+      background: var(--bg-subtle);
+      font-weight: 800;
+    }
+
+    .day-cell.today::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      top: 4px;
+      right: 4px;
+    }
+
+    .day-cell.completed-day {
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .day-num { font-size: 0.95rem; font-weight: 800; }
+    .day-date-mini { font-size: 0.65rem; color: var(--text-muted); }
+
+    /* بطاقة اليوم المحدد (تدعم السحب يميناً ويساراً) */
+    .day-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+      touch-action: pan-y;
+    }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-today { background: #DEF7EC; color: #03543F; }
+    .badge-overdue { background: #FDE8E8; color: #9B1C1C; }
+    .badge-rest { background: #EDF2F7; color: #2D3748; }
+    .badge-exam { background: #FEF3C7; color: #92400E; }
+
+    /* بطاقة الدرس الفردي */
+    .lesson-item {
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: var(--bg-app);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .lesson-item.done {
+      opacity: 0.78;
+      border-right: 4px solid var(--accent);
+    }
+
+    .cat-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      padding: 2px 10px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .course-name {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+
+    .lesson-detail {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .lesson-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      min-height: 44px; /* حجم لمس مريح لهواتف Redmi */
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-complete {
+      flex: 1;
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .btn-complete.is-done {
+      background: var(--accent);
+    }
+
+    .btn-link {
+      background: var(--secondary);
+      color: #1A202C;
+    }
+
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    /* شريط التنقل السفلي للتصفح بيد واحدة (Bottom Thumb Zone) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+      z-index: 50;
+    }
+
+    .nav-item {
+      min-height: 48px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    /* نافذة تعديل الرابط (Modal) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      align-items: flex-end; /* Bottom Sheet لسهولة الاستخدام بيد واحدة */
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .bottom-sheet {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 16px calc(20px + var(--safe-bottom));
+    }
+
+    .input-field {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      margin: 10px 0;
+      direction: ltr;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1A202C;
+      color: #FFF;
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      z-index: 200;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1 class="brand-title">البناء المنهجي — المرحلة الثالثة</h1>
+      <div class="brand-sub">المستوى الأول • الدفعة السابعة (دفعة الأمداد)</div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button class="icon-btn" id="todayJumpBtn" title="الانتقال لليوم الحالي">اليوم</button>
+      <button class="icon-btn" id="themeToggleBtn" title="تبديل المظهر">🌓</button>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="overallBar" style="width: 0%"></div>
+  </div>
+  <div class="header-stats">
+    <span id="overallText">الإنجاز: 0% (0/0)</span>
+    <span id="streakText">🔥 الالتزام: 0 يوم</span>
+  </div>
+</header>
+
+<main id="appMain"></main>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-tab="schedule">📅 الجدول</button>
+  <button class="nav-item" data-tab="stats">📊 الإحصائيات</button>
+  <button class="nav-item" data-tab="overdue">⏳ الاستدراك</button>
+  <button class="nav-item" data-tab="backup">⚙️ النسخ</button>
+</nav>
+
+<!-- نافذة إضافة/تعديل رابط المادة -->
+<div class="modal-backdrop" id="linkModal">
+  <div class="bottom-sheet">
+    <h3 style="margin:0 0 6px;">رابط الدرس أو الكتاب</h3>
+    <p id="modalLessonTitle" style="margin:0; font-size:0.85rem; color:var(--text-muted);"></p>
+    <input type="url" id="linkInput" class="input-field" placeholder="https://youtube.com/... أو رابط الكتاب" />
+    <div id="linkError" style="color:var(--danger); font-size:0.8rem; margin-bottom:8px;"></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-complete" id="saveLinkBtn">حفظ الرابط</button>
+      <a id="quickSearchBtn" target="_blank" rel="noopener" class="btn btn-outline">🔍 بحث سريع</a>
+      <button class="btn btn-outline" id="closeModalBtn">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { CATEGORIES, RAW_WEEKS } from './src/data/curriculum.js';
+
+  // تسجيل Service Worker للعمل دون إنترنت
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+
+  // توحيد التاريخ المحلي بصيغة YYYY-MM-DD لمنع مشاكل المنطقة الزمنية (مثل دمشق +03:00)
+  function getLocalTodayStr() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  // بناء هيكل البيانات الموحد من ملف المنهج
+  const ALL_DAYS = [];
+  RAW_WEEKS.forEach(w => {
+    w.days.forEach(d => {
+      const lessons = d.items.map((item, idx) => ({
+        id: `w${w.week}-d${d.d}-i${idx}`,
+        catKey: item.cat,
+        categoryName: CATEGORIES[item.cat].name,
+        categoryColor: CATEGORIES[item.cat].color,
+        isTrackable: CATEGORIES[item.cat].trackable,
+        courseTitle: item.course,
+        lessonDetail: item.detail
+      }));
+      ALL_DAYS.push({
+        week: w.week,
+        weekTitle: w.title,
+        dayNum: d.d,
+        gregorian: d.g,
+        hijri: d.h,
+        type: d.type || 'REGULAR',
+        lessons
+      });
+    });
+  });
+
+  // إدارة الحالة المحلية + طابور المزامنة (Offline-First)
+  const STORAGE_KEY = 'binaa_manhaji_state_v1';
+  const SYNC_QUEUE_KEY = 'binaa_manhaji_sync_queue';
+
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+    completed: {}, // { lessonId: '2026-09-01T10:00:00Z' }
+    links: {},     // { lessonId: 'https://...' }
+    theme: 'light'
+  };
+
+  let syncQueue = JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || '[]');
+  let activeTab = 'schedule';
+  let selectedDate = getLocalTodayStr();
+  // إذا كان تاريخ اليوم خارج نطاق الجدول، نبدأ بأول يوم في الجدول
+  if (!ALL_DAYS.some(d => d.gregorian === selectedDate)) {
+    selectedDate = ALL_DAYS[0].gregorian;
+  }
+  let editingLessonId = null;
+  const pendingLocks = new Set(); // لمنع النقر المزدوج (Race Conditions)
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+  }
+
+  // طابور المزامنة مع الخادم عند توفر الاتصال
+  async function enqueueSync(action) {
+    syncQueue.push({ ...action, idempotency_key: crypto.randomUUID(), timestamp: new Date().toISOString() });
+    localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(syncQueue));
+    flushSyncQueue();
+  }
+
+  async function flushSyncQueue() {
+    if (!navigator.onLine || syncQueue.length === 0) return;
+    try {
+      const res = await fetch('/api/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ actions: syncQueue })
+      });
+      if (res.ok) {
+        syncQueue = [];
+        localStorage.setItem(SYNC_QUEUE_KEY, '[]');
+      }
+    } catch (_) {
+      // سيبقى في الطابور للمحاولة عند عودة الشبكة
+    }
+  }
+  window.addEventListener('online', flushSyncQueue);
+
+  // محرك حساب التقدم والاستدراك والالتزام
+  function computeAnalytics() {
+    const today = getLocalTodayStr();
+    let total = 0, done = 0;
+    const catStats = {};
+    const overdue = [];
+    const activeDates = new Set();
+
+    Object.entries(state.completed).forEach(([_, iso]) => {
+      if (iso) activeDates.add(iso.slice(0, 10));
+    });
+
+    ALL_DAYS.forEach(day => {
+      day.lessons.forEach(l => {
+        if (!catStats[l.catKey]) {
+          catStats[l.catKey] = { name: l.categoryName, color: l.categoryColor, total: 0, done: 0, trackable: l.isTrackable };
+        }
+        const isDone = Boolean(state.completed[l.id]);
+        if (l.isTrackable) {
+          total++;
+          catStats[l.catKey].total++;
+          if (isDone) {
+            done++;
+            catStats[l.catKey].done++;
+          } else if (day.gregorian < today) {
+            overdue.push({ ...l, gregorian: day.gregorian, hijri: day.hijri, weekTitle: day.weekTitle });
+          }
+        }
+      });
+    });
+
+    // حساب Streak
+    let streak = 0;
+    let cursor = new Date(today + 'T00:00:00');
+    if (!activeDates.has(today)) cursor.setDate(cursor.getDate() - 1);
+    while (activeDates.has(cursor.toISOString().slice(0, 10))) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+
+    // توزيع الاستدراك على أيام "استدراك وراحة" القادمة
+    const restDays = ALL_DAYS.filter(d => d.type === 'REST' && d.gregorian >= today);
+    const catchUp = [];
+    if (overdue.length > 0 && restDays.length > 0) {
+      const chunk = Math.ceil(overdue.length / Math.min(restDays.length, 4));
+      overdue.forEach((item, i) => {
+        const target = restDays[Math.min(Math.floor(i / chunk), restDays.length - 1)];
+        catchUp.push({ ...item, suggestedGregorian: target.gregorian, suggestedHijri: target.hijri });
+      });
+    }
+
+    return {
+      pct: total ? Math.round((done / total) * 100) : 0,
+      done,
+      total,
+      streak,
+      overdue,
+      catchUp,
+      categories: Object.values(catStats).filter(c => c.trackable)
+    };
+  }
+
+  // تبديل إكمال الدرس مع Optimistic UI وحماية ضد النقر السريع
+  function toggleLesson(lessonId) {
+    if (pendingLocks.has(lessonId)) return;
+    pendingLocks.add(lessonId);
+
+    const nextVal = !state.completed[lessonId];
+    if (nextVal) {
+      state.completed[lessonId] = new Date().toISOString();
+      showToast('أحسنت! تم تسجيل إنجاز الدرس ✓');
+    } else {
+      delete state.completed[lessonId];
+    }
+    saveState();
+    render();
+    enqueueSync({ type: 'TOGGLE_COMPLETE', lesson_id: lessonId, payload: { is_completed: nextVal } });
+
+    setTimeout(() => pendingLocks.delete(lessonId), 300);
+  }
+
+  // فتح نافذة الرابط
+  function openLinkModal(lesson) {
+    editingLessonId = lesson.id;
+    document.getElementById('modalLessonTitle').textContent = `${lesson.courseTitle} — ${lesson.lessonDetail}`;
+    document.getElementById('linkInput').value = state.links[lesson.id] || '';
+    document.getElementById('linkError').textContent = '';
+    const q = encodeURIComponent(`${lesson.courseTitle} ${lesson.lessonDetail} البناء المنهجي`);
+    document.getElementById('quickSearchBtn').href = `https://www.google.com/search?q=${q}`;
+    document.getElementById('linkModal').classList.add('open');
+  }
+
+  document.getElementById('saveLinkBtn').onclick = () => {
+    const val = document.getElementById('linkInput').value.trim();
+    if (val && !/^https:\/\/[^\s/$.?#].[^\s]*$/i.test(val)) {
+      document.getElementById('linkError').textContent = 'الرجاء إدخال رابط يبدأ بـ https://';
+      return;
+    }
+    if (val) state.links[editingLessonId] = val;
+    else delete state.links[editingLessonId];
+
+    saveState();
+    enqueueSync({ type: 'UPDATE_LINK', lesson_id: editingLessonId, payload: { resource_url: val } });
+    document.getElementById('linkModal').classList.remove('open');
+    showToast('تم حفظ الرابط بنجاح');
+    render();
+  };
+
+  document.getElementById('closeModalBtn').onclick = () => {
+    document.getElementById('linkModal').classList.remove('open');
+  };
+
+  // التنقل بين الأيام بالسحب (Swipe Left/Right)
+  let touchStartX = 0;
+  function attachSwipe(el) {
+    el.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    el.addEventListener('touchend', e => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) < 55) return;
+      const idx = ALL_DAYS.findIndex(d => d.gregorian === selectedDate);
+      // في العربية RTL: السحب لليمين ينتقل لليوم التالي
+      if (diff > 0 && idx < ALL_DAYS.length - 1) {
+        selectedDate = ALL_DAYS[idx + 1].gregorian;
+        render();
+      } else if (diff < 0 && idx > 0) {
+        selectedDate = ALL_DAYS[idx - 1].gregorian;
+        render();
+      }
+    }, { passive: true });
+  }
+
+  // العرض الرئيسي للواجهة
+  function render() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const analytics = computeAnalytics();
+    document.getElementById('overallBar').style.width = `${analytics.pct}%`;
+    document.getElementById('overallText').textContent = `الإنجاز: ${analytics.pct}% (${analytics.done}/${analytics.total})`;
+    document.getElementById('streakText').textContent = `🔥 الالتزام: ${analytics.streak} يوم`;
+
+    const main = document.getElementById('appMain');
+    const today = getLocalTodayStr();
+
+    if (activeTab === 'schedule') {
+      const currentDayObj = ALL_DAYS.find(d => d.gregorian === selectedDate) || ALL_DAYS[0];
+      const currentWeekDays = ALL_DAYS.filter(d => d.week === currentDayObj.week);
+
+      let badgeHtml = '';
+      if (currentDayObj.gregorian === today) badgeHtml = '<span class="badge badge-today">اليوم الحالي</span>';
+      else if (currentDayObj.type === 'REST') badgeHtml = '<span class="badge badge-rest">استدراك وراحة</span>';
+      else if (currentDayObj.type.includes('EXAM')) badgeHtml = '<span class="badge badge-exam">فترة اختبارات</span>';
+      else if (currentDayObj.gregorian < today && currentDayObj.lessons.some(l => l.isTrackable && !state.completed[l.id])) {
+        badgeHtml = '<span class="badge badge-overdue">يوجد مقرر متأخر</span>';
+      }
+
+      main.innerHTML = `
+        <div class="week-scroller" id="weekScroller">
+          ${RAW_WEEKS.map(w => `
+            <button class="week-pill ${w.week === currentDayObj.week ? 'active' : ''}" data-week="${w.week}">
+              <span>أسبوع ${w.week}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="days-grid">
+          ${currentWeekDays.map(d => {
+            const allDone = d.lessons.length > 0 && d.lessons.every(l => state.completed[l.id]);
+            return `
+              <button class="day-cell ${d.gregorian === selectedDate ? 'selected' : ''} ${d.gregorian === today ? 'today' : ''} ${allDone ? 'completed-day' : ''}" data-date="${d.gregorian}">
+                <span class="day-num">${d.dayNum}</span>
+                <span class="day-date-mini">${d.gregorian.slice(5)}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="day-card" id="swipeDayCard">
+          <div class="day-header">
+            <div>
+              <div style="font-size:0.82rem; color:var(--text-muted);">${currentDayObj.weekTitle} • اليوم ${currentDayObj.dayNum}</div>
+              <div style="font-size:1.05rem; font-weight:800;">${currentDayObj.hijri} | ${currentDayObj.gregorian}</div>
+            </div>
+            ${badgeHtml}
+          </div>
+
+          ${currentDayObj.lessons.map(l => {
+            const isDone = Boolean(state.completed[l.id]);
+            const savedUrl = state.links[l.id];
+            return `
+              <div class="lesson-item ${isDone ? 'done' : ''}">
+                <span class="cat-tag" style="background:${l.categoryColor}">${l.categoryName}</span>
+                <div class="course-name">${l.courseTitle}</div>
+                <div class="lesson-detail">${l.lessonDetail}</div>
+                <div class="lesson-actions">
+                  <button class="btn btn-complete ${isDone ? 'is-done' : ''}" data-toggle="${l.id}">
+                    ${isDone ? '✓ تم الإكمال' : 'تحديد كمكتمل'}
+                  </button>
+                  ${savedUrl
+                    ? `<a href="${savedUrl}" target="_blank" rel="noopener" class="btn btn-link">🔗 فتح المادة</a>
+                       <button class="btn btn-outline" data-edit-link="${l.id}">✏️</button>`
+                    : `<button class="btn btn-outline" data-edit-link="${l.id}">+ إضافة رابط</button>`
+                  }
+                </div>
+              </div>
+            `;
+          }).join('')}
+          <div style="text-align:center; font-size:0.75rem; color:var(--text-muted); margin-top:8px;">
+            اسحب البطاقة يميناً أو يساراً للتنقل بين الأيام
+          </div>
+        </div>
+      `;
+
+      // تمرير شريط الأسابيع للأسبوع النشط
+      const activePill = main.querySelector('.week-pill.active');
+      if (activePill) activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
+      attachSwipe(document.getElementById('swipeDayCard'));
+
+      main.querySelectorAll('[data-week]').forEach(btn => {
+        btn.onclick = () => {
+          const wNum = Number(btn.dataset.week);
+          const firstDay = ALL_DAYS.find(d => d.week === wNum);
+          if (firstDay) { selectedDate = firstDay.gregorian; render(); }
+        };
+      });
+
+      main.querySelectorAll('[data-date]').forEach(btn => {
+        btn.onclick = () => { selectedDate = btn.dataset.date; render(); };
+      });
+
+      main.querySelectorAll('[data-toggle]').forEach(btn => {
+        btn.onclick = () => toggleLesson(btn.dataset.toggle);
+      });
+
+      main.querySelectorAll('[data-edit-link]').forEach(btn => {
+        btn.onclick = () => {
+          const lesson = currentDayObj.lessons.find(x => x.id === btn.dataset.editLink);
+          if (lesson) openLinkModal(lesson);
+        };
+      });
+    }
+
+    if (activeTab === 'stats') {
+      main.innerHTML = `
+        <h2 style="font-size:1.1rem; margin:4px 0 12px;">نسب الإنجاز حسب الأقسام العلمية</h2>
+        ${analytics.categories.map(c => {
+          const p = c.total ? Math.round((c.done / c.total) * 100) : 0;
+          return `
+            <div class="stat-card">
+              <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:6px;">
+                <span>${c.name}</span>
+                <span>${p}% (${c.done}/${c.total})</span>
+              </div>
+              <div style="background:var(--bg-subtle); height:8px; border-radius:99px; overflow:hidden;">
+                <div style="width:${p}%; height:100%; background:${c.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    if (activeTab === 'overdue') {
+      main.innerHTML = `
+        <h2 style="font-size:1.1rem; margin:4px 0 10px;">خطة الاستدراك الذكية (${analytics.overdue.length} متأخر)</h2>
+        ${analytics.overdue.length === 0
+          ? `<div class="stat-card" style="text-align:center; padding:24px;">🎉 لا توجد دروس متأخرة! استمر على هذا الالتزام.</div>`
+          : analytics.catchUp.map(item => `
+              <div class="stat-card">
+                <div style="font-size:0.78rem; color:var(--accent); font-weight:700;">
+                  مقترح الاستدراك: ${item.suggestedHijri} (${item.suggestedGregorian})
+                </div>
+                <div style="font-weight:800; margin:4px 0;">${item.courseTitle}</div>
+                <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:8px;">${item.lessonDetail} (موعده الأصلي: ${item.hijri})</div>
+                <button class="btn btn-complete" data-overdue-done="${item.id}">إتمام الآن ✓</button>
+              </div>
+            `).join('')
+        }
+      `;
+      main.querySelectorAll('[data-overdue-done]').forEach(btn => {
+        btn.onclick = () => toggleLesson(btn.dataset.overdueDone);
+      });
+    }
+
+    if (activeTab === 'backup') {
+      main.innerHTML = `
+        <h2 style="font-size:1.1rem; margin:4px 0 12px;">النسخ الاحتياطي واستعادة البيانات</h2>
+        <div class="stat-card">
+          <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0;">
+            احفظ نسخة احتياطية بصيغة JSON تضم تقدمك وجميع الروابط التي أضفتها لنقلها بين أجهزتك.
+          </p>
+          <button class="btn btn-complete" id="exportBtn" style="width:100%; margin-bottom:10px;">⬇️ تصدير التقدم والروابط (JSON)</button>
+          <label class="btn btn-outline" style="width:100%; cursor:pointer;">
+            ⬆️ استيراد ملف نسخة احتياطية
+            <input type="file" id="importInput" accept="application/json" style="display:none;" />
+          </label>
+        </div>
+      `;
+      document.getElementById('exportBtn').onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `binaa-manhaji-backup-${getLocalTodayStr()}.json`;
+        a.click();
+      };
+      document.getElementById('importInput').onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (parsed && typeof parsed.completed === 'object') {
+            state = { ...state, ...parsed };
+            saveState();
+            showToast('تمت استعادة البيانات بنجاح ✓');
+            render();
+          }
+        } catch {
+          showToast('ملف غير صالح');
+        }
+      };
+    }
+  }
+
+  // أحداث الترويسة وشريط التنقل السفلي
+  document.getElementById('themeToggleBtn').onclick = () => {
+    state.theme = state.theme === 'light' ? 'dark' : 'light';
+    saveState();
+    render();
+  };
+
+  document.getElementById('todayJumpBtn').onclick = () => {
+    const today = getLocalTodayStr();
+    selectedDate = ALL_DAYS.some(d => d.gregorian === today) ? today : ALL_DAYS[0].gregorian;
+    activeTab = 'schedule';
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === 'schedule'));
+    render();
+  };
+
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.onclick = () => {
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    };
+  });
+
+  render();
+</script>
+</body>
+</html>
